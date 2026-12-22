@@ -307,6 +307,28 @@ export function computeTaxYear(allEarnings, allExpenses, settings, yearLabel = s
 
   const marginal = marginalRates(base, taxableProfit, config, region, settings.studentLoanPlan);
 
+  // ---- what PAYE actually took, set against what that salary owed ----
+  // Two numbers that are easy to mistake for one. The tax a job deducted is
+  // a fact off the P45; the tax due on that salary is this engine's own sum.
+  // A job that ends part-way through the year almost always leaves too much
+  // deducted, because payroll spreads the allowance as if the job ran to
+  // April and then the pay stops.
+  //
+  // Held as its own object so the two incomes never have to be blended on
+  // screen: the delivery figures stand alone, these stand alone, and they
+  // meet only in `net`. Nothing reclaims the difference by itself — anyone
+  // inside Self Assessment is sent no P800, so it comes back through the
+  // return or not at all.
+  const payeTaxPaid = round2(settings.payeTaxPaid || 0);
+  const payeRecon = {
+    known: base > 0 && payeTaxPaid > 0,
+    salary: base,
+    taxDue: incomeTaxBase,
+    taxPaid: payeTaxPaid,
+    difference: round2(payeTaxPaid - incomeTaxBase),          // + overpaid, − underpaid
+    net: round2(totalSETax - (payeTaxPaid - incomeTaxBase)),  // + owed, − refund
+  };
+
   // ---- payments on account (estimate) ----
   const poaBase = round2(incomeTaxSE + class4); // POA excludes Class 2 & student loan
   const taxAtSource = round2((settings.payeTaxPaid || 0) > 0 ? settings.payeTaxPaid : incomeTaxBase);
@@ -334,7 +356,7 @@ export function computeTaxYear(allEarnings, allExpenses, settings, yearLabel = s
     mileageRows: mileageSplit.rows, baseLeg, evidence,
     base, payeSalary: settings.payeSalary || 0, otherIncome: settings.otherIncome || 0, totalIncome,
     personalAllowance: config.personalAllowance,
-    incomeTaxBase, incomeTaxTotal, incomeTaxSE,
+    incomeTaxBase, incomeTaxTotal, incomeTaxSE, payeRecon,
     class4, class2, studentLoanSE,
     totalSETax, netTakeHome, effectiveSERate, marginal,
     poa, deadlines,

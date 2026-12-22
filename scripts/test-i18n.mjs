@@ -208,6 +208,25 @@ const run = async () => {
       const all = await db.earnings.all();
       for (const e of all) await db.earnings.save({ ...e, miles: 21, milesSource: 'odometer' });
       return true;`],
+    // The settlement between PAYE and the delivery work only renders once the
+    // tax actually deducted has been entered, so no earlier screen reached it.
+    // Both directions are walked: payroll took too much, and took too little.
+    ['tax · PAYE deducted more than the year needed', 'tax', `
+      const st = await import('/js/store.js');
+      st.saveSettings({ payeSource: 'manual', payeSalary: 15439.59, payeTaxPaid: 1539.60 });
+      return true;`],
+    ['tax · PAYE deducted too little', 'tax', `
+      const st = await import('/js/store.js');
+      st.saveSettings({ payeSource: 'manual', payeSalary: 15439.59, payeTaxPaid: 200 });
+      return true;`],
+    ['report · PAYE settles to a refund', 'report', `
+      const st = await import('/js/store.js');
+      st.saveSettings({ payeSource: 'manual', payeSalary: 15439.59, payeTaxPaid: 1539.60 });
+      return true;`],
+    ['report · PAYE with no deducted figure given', 'report', `
+      const st = await import('/js/store.js');
+      st.saveSettings({ payeSource: 'manual', payeSalary: 15439.59, payeTaxPaid: 0 });
+      return true;`],
   ];
   // --- the sheets: every dialog and every form ---
   // Sheets are mounted in #sheet-root, and every sweep until now walked #view
