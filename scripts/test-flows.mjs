@@ -12,6 +12,14 @@
 import { readFileSync } from 'node:fs';
 import { launch } from './browser.mjs';
 
+// A seeded shift has to land inside the income screen's default 30-day
+// window, or the list renders empty and the row these checks click is simply
+// not there — the failure then reads `undefined.click()`, which says nothing
+// about the bug it was guarding. Fixed October dates passed when they were
+// written and quietly rotted as the calendar moved past them, taking seven
+// checks with them. A relative date cannot rot.
+const recent = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+
 const results = [];
 const ok = (name, detail = '') => { results.push({ name, pass: true, detail }); console.log(`✓ ${name}${detail ? '  ' + detail : ''}`); };
 const fail = (name, detail) => { results.push({ name, pass: false, detail }); console.log(`✗ ${name}\n    ${detail}`); };
@@ -855,7 +863,7 @@ const run = async () => {
       const db = await import('/js/db.js'); const st = await import('/js/store.js');
       await db.wipeAll();
       st.saveSettings({ lang: 'en', taxYear: '2026/27', expenseMethod: 'mileage', stations: [] });
-      await db.earnings.save({ id: 'step1', date: '2026-10-24', platform: 'amazonflex', amount: 70,
+      await db.earnings.save({ id: 'step1', date: '${recent(3)}', platform: 'amazonflex', amount: 70,
         tips: 0, hours: 4, deliveries: 0, miles: 164, notes: 'Live shift' });
       return true;`);
     await b.goto('#/income');
@@ -1000,7 +1008,7 @@ const run = async () => {
     await b.eval(`
       const db = await import('/js/db.js');
       await db.wipeAll();
-      await db.earnings.save({ id: 'plain', date: '2026-10-20', platform: 'amazonflex', amount: 60,
+      await db.earnings.save({ id: 'plain', date: '${recent(7)}', platform: 'amazonflex', amount: 60,
         tips: 0, hours: 4, deliveries: 0, miles: 50, notes: '' });
       return true;`);
     await b.goto('#/income');
@@ -1024,7 +1032,7 @@ const run = async () => {
     await b.eval(`
       const db = await import('/js/db.js');
       await db.wipeAll();
-      await db.earnings.save({ id: 'typed', date: '2026-10-20', platform: 'amazonflex', amount: 60,
+      await db.earnings.save({ id: 'typed', date: '${recent(7)}', platform: 'amazonflex', amount: 60,
         tips: 0, hours: 4, deliveries: 0, miles: 50, notes: '' });
       return true;`);
     await b.goto('#/income');
@@ -1095,7 +1103,7 @@ const run = async () => {
       const db = await import('/js/db.js'); const st = await import('/js/store.js');
       await db.wipeAll();
       st.saveSettings({ lang: 'en', taxYear: '2026/27', expenseMethod: 'mileage' });
-      const d = ['2026-10-24', '2026-10-20'];
+      const d = ['${recent(3)}', '${recent(7)}'];
       for (let i = 0; i < 2; i++) {
         await db.earnings.save({ id: 'h' + i, date: d[i], platform: 'amazonflex', amount: 70, tips: 0,
           hours: 4, hoursActual: i ? 4.6 : 5.4, deliveries: 0, miles: 100, notes: '' });
@@ -1134,7 +1142,7 @@ const run = async () => {
       await db.wipeAll();
       st.saveSettings({ lang: 'en', taxYear: '2026/27', expenseMethod: 'mileage', vehicleCostClaimed: 'no',
         stations: [{ id: 'donny', label: 'Doncaster', baseMiles: 21.5, typicalMiles: 0 }] });
-      await db.earnings.save({ id: 'live1', date: '2026-10-24', platform: 'amazonflex', amount: 70,
+      await db.earnings.save({ id: 'live1', date: '${recent(3)}', platform: 'amazonflex', amount: 70,
         tips: 0, hours: 5.4, deliveries: 0, miles: 164, stationId: 'donny',
         milesSource: 'odometer', notes: 'Live shift' });
       return true;`);
