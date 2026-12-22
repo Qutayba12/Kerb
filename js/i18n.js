@@ -748,6 +748,41 @@ const AR = {
     'لا',
   'That is one shift, so it is one route rather than a typical distance. Use it only if that block was an ordinary one, and check the miles against the drive you actually made each time. A second reading will show the spread.':
     'هذه وردية واحدة، فهي مسار واحد لا مسافة معتادة. استخدمها فقط إن كان ذلك البلوك عادياً، وراجع الأميال في كل مرة مقابل المسافة التي قطعتها فعلاً. والقراءة الثانية ستُظهر لك المدى.',
+  // --- PAYE already deducted, set against what the year needed ---
+  'Income tax due on that salary':
+    'ضريبة الدخل المستحقة على ذلك الراتب',
+  'Overpaid through PAYE':
+    'زيادة مدفوعة عبر PAYE',
+  'Underpaid through PAYE':
+    'نقص غير مدفوع عبر PAYE',
+  'Self Assessment on your delivery work':
+    'ضريبة عمل التوصيل',
+  'Less: overpaid through PAYE':
+    'ناقص: الزيادة المدفوعة عبر PAYE',
+  'Plus: underpaid through PAYE':
+    'زائد: النقص غير المدفوع عبر PAYE',
+  'Net — you owe HMRC':
+    'الحصيلة — عليك لـHMRC',
+  'Net — HMRC owes you':
+    'الحصيلة — لك عند HMRC',
+  'PAYE already deducted — how it settles':
+    'ما خُصم عبر PAYE — وكيف يُسوّى',
+  'Tax due on the employment income':
+    'الضريبة المستحقة على دخل الوظيفة',
+  'Tax actually deducted by the employer':
+    'الضريبة التي خصمها صاحب العمل فعلاً',
+  'Self Assessment due on the delivery work':
+    'الضريبة المستحقة على عمل التوصيل',
+  'Net — payable to HMRC':
+    'الحصيلة — مستحقة الدفع لـHMRC',
+  'Net — repayable by HMRC':
+    'الحصيلة — مستحقة الاسترداد من HMRC',
+  'A repayment does not arrive on its own: nobody registered for Self Assessment is sent a P800, so this is claimed on the return itself, and only reaches a bank account if the repayment box is completed.':
+    'الاسترداد لا يأتي وحده: من كان مسجّلاً في Self Assessment لا تُرسَل إليه رسالة P800، فيُطالَب به في الإقرار نفسه، ولا يصل إلى الحساب البنكي إلا بإكمال خانة طلب الاسترداد.',
+  'The employment side is already settled through payroll; the closing line is what the return leaves to pay.':
+    'جانب الوظيفة مُسوّى أصلاً عبر كشوف الرواتب؛ والسطر الأخير هو ما يتبقّى على الإقرار دفعه.',
+  'Figure shown is the tax DUE on this salary, not the tax deducted — Kerb has not been given the deducted amount. Take box 2 from your P45 or P60, and enter it in Settings so the rest of this report can settle it.':
+    'الرقم المعروض هو الضريبة المستحقة على هذا الراتب، لا الضريبة المخصومة — فلم يُعطَ Kerb المبلغ المخصوم. خُذ الخانة 2 من P45 أو P60 وأدخلها في الإعدادات ليتمكّن بقية هذا التقرير من تسويتها.',
 };
 
 // Both "all estimated" details open the same way and differ only in their
@@ -1008,6 +1043,13 @@ const AR_PAT = {
     'ستُستبدل أميالها بـ {0} ميلاً لكل منها. لا تفعل هذا إلا حيث تكون واثقاً أنها المحطة التي عملت منها.',
   'Set to {0}':
     'عُيّنت إلى {0}',
+  // Only the "payments on account apply" note had ever been walked, so the two
+  // that say they do NOT apply had stayed in English — on the very screen a
+  // driver under the £1,000 threshold reads.
+  'SA bill is {0} or less — no payments on account.':
+    'فاتورة الإقرار {0} أو أقل — لا دفعات مقدّمة.',
+  'Over {0} of your tax is collected via PAYE — likely no payments on account.':
+    'أكثر من {0} من ضريبتك يُحصَّل عبر PAYE — غالباً لا دفعات مقدّمة.',
 };
 
 // Slotted patterns for whole prose units, keyed on inner markup. The Arabic
@@ -1156,6 +1198,12 @@ const AR_HTML = {
     'نقاط الاستلام تقع على مسافات شديدة التباين، فرقم «أميال نمطية» واحد يُضخّم القريبة ويُنقص البعيدة. اضبط كل محطة مرّة واحدة، فيملأ Kerb الأميال عند تسجيل بلوك فيها.',
   'Don\'t guess what a block comes to. The way home starts at your last drop, not at the station, so it is different every time and cannot be worked out on a map. Start a live shift with <b>Odometer</b> selected and pick the station — after a shift or two Kerb has the real figure.':
     'لا تخمّن كم يبلغ البلوك. فطريق العودة يبدأ من آخر نقطة توصيل لا من المحطة، أي أنه يختلف كل مرة ولا يمكن حسابه على خريطة. ابدأ وردية مباشرة واختر <b>عدّاد المسافة</b> ثم المحطة — وبعد وردية أو اثنتين يملك Kerb الرقم الحقيقي.',
+  '<b>{0} is owed back to you.</b> Payroll deducted more than the year turned out to need. Registered for Self Assessment, you are sent no P800 — this only comes back through your return, and only reaches your bank if you complete the repayment box.':
+    '<b>{0} مستحقّة لك.</b> خصمت كشوف الرواتب أكثر مما احتاجته السنة في النهاية. وبما أنك مسجّل في Self Assessment فلا تُرسَل إليك رسالة P800 — ولا يعود هذا المبلغ إلا عبر إقرارك، ولا يصل إلى بنكك إلا بإكمال خانة طلب الاسترداد.',
+  '<b>{0} of your mileage claim is the drive out to a station</b> ({1} of {2} miles). The way home is not included: it starts at your last drop, which is a work location. Whether the outbound leg counts as business travel depends on whether HMRC treats your pickup points as a fixed base — working from several stations at different distances points away from that. Worth confirming once with an accountant.':
+    '<b>{0} من مطالبتك بالأميال هي رحلة الذهاب إلى المحطة</b> ({1} من {2} ميل). أما طريق العودة فغير محتسب: فهو يبدأ من آخر نقطة توصيل، وهي موقع عمل. وكون رحلة الذهاب سفرَ عمل أم لا يتوقّف على ما إذا كانت HMRC تعتبر نقاط استلامك قاعدة ثابتة — والعمل من عدّة محطات على مسافات متباينة يبتعد بك عن ذلك. يستحق التأكيد مرّة واحدة مع محاسب.',
+  '<b>{0} of your mileage claim is the drive out to a station</b> ({1} of {2} miles). Another {3} miles are logged without a station, so are not counted here. The way home is not included: it starts at your last drop, which is a work location. Whether the outbound leg counts as business travel depends on whether HMRC treats your pickup points as a fixed base — working from several stations at different distances points away from that. Worth confirming once with an accountant.':
+    '<b>{0} من مطالبتك بالأميال هي رحلة الذهاب إلى المحطة</b> ({1} من {2} ميل). وهناك {3} ميل أخرى مسجّلة دون محطة، فهي غير محتسبة هنا. أما طريق العودة فغير محتسب: فهو يبدأ من آخر نقطة توصيل، وهي موقع عمل. وكون رحلة الذهاب سفرَ عمل أم لا يتوقّف على ما إذا كانت HMRC تعتبر نقاط استلامك قاعدة ثابتة — والعمل من عدّة محطات على مسافات متباينة يبتعد بك عن ذلك. يستحق التأكيد مرّة واحدة مع محاسب.',
 };
 
 // Prefix rules for dynamic strings (a number/year follows the label).

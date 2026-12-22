@@ -329,5 +329,40 @@ const none = summariseRange([hE[2]], [], '2026-10-01', '2026-10-31', HS);
 eq('nothing timed: no actual hours', none.hoursActual, 0);
 eq('nothing timed: nothing to compare', none.timedCount, 0);
 
+console.log('\n--- PAYE reconciliation: a job that ended part-way through the year ---');
+// Payroll spreads the allowance as if the job runs to April. When it stops in
+// November the year needs far less tax than was taken, and the difference is
+// only reclaimed through the return. Figures are a real 2026/27 case.
+const settingsR = { ...settingsA, payeSalary: 15439.59, payeTaxPaid: 1539.60 };
+const earnR = [{ id: 'r1', date: '2026-09-06', platform: 'amazonflex', amount: 4656.04, tips: 0, miles: 4837.6, hours: 250 }];
+const rr = computeTaxYear(earnR, [], settingsR);
+eq('R mileage deduction', rr.mileageDed, 4837.6 * 0.55);
+eq('R taxable profit', rr.netProfit, 4656.04 - 2660.68);
+eq('R SE tax (delivery alone, unchanged)', rr.totalSETax, 399.07);
+eq('R tax due on the salary', rr.payeRecon.taxDue, (15439.59 - 12570) * 0.20);
+eq('R tax the employer took', rr.payeRecon.taxPaid, 1539.60);
+eq('R overpaid through PAYE', rr.payeRecon.difference, 1539.60 - 573.92);
+eq('R net is a refund', rr.payeRecon.net, -566.61);
+// The whole point of holding them apart: the two sides must still reconcile.
+eq('R net === SE tax − overpayment', rr.payeRecon.net, rr.totalSETax - rr.payeRecon.difference);
+eq('R known', rr.payeRecon.known ? 1 : 0, 1);
+
+// Equivalent check straight off the bands: total due minus total paid.
+eq('R refund matches tax(total) − paid',
+   -rr.payeRecon.net,
+   1539.60 - incomeTaxOn(15439.59 + rr.netProfit, cfg, 'ruk'));
+
+console.log('\n--- PAYE reconciliation: payroll took too little ---');
+const under = computeTaxYear(earnR, [], { ...settingsR, payeTaxPaid: 200 });
+eq('U underpaid shows negative', under.payeRecon.difference, 200 - 573.92);
+eq('U net is payable, and larger than the SE bill alone', under.payeRecon.net, 399.07 + 373.92);
+
+console.log('\n--- PAYE reconciliation: nothing to reconcile ---');
+const unknown = computeTaxYear(earnR, [], { ...settingsR, payeTaxPaid: 0 });
+eq('N not known without the deducted figure', unknown.payeRecon.known ? 1 : 0, 0);
+const noJob = computeTaxYear(earnR, [], { ...settingsR, payeSalary: 0, payeTaxPaid: 0 });
+eq('N not known with no job at all', noJob.payeRecon.known ? 1 : 0, 0);
+eq('N delivery tax still stands alone', noJob.totalSETax, 0); // profit under PA with no salary
+
 console.log(`\n${fail === 0 ? 'ALL PASS' : 'FAILURES'} — ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

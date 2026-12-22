@@ -110,7 +110,11 @@ export async function render() {
     // the job has ended, otherwise the salary received so far (with the
     // projected annual figure as a sub-line).
     const empGross = usingPayslips ? (paye.final ? paye.annualSalary : paye.sumGross) : sum.base;
-    const empTax = usingPayslips ? (paye.final ? paye.annualTax : paye.sumTax) : sum.incomeTaxBase;
+    const rec = sum.payeRecon;
+    // Manual mode used to print the tax DUE on the salary under the label
+    // "Income tax deducted". They are different numbers whenever payroll got
+    // the year wrong, which is most years a job ends early in.
+    const empTax = usingPayslips ? (paye.final ? paye.annualTax : paye.sumTax) : (rec.known ? rec.taxPaid : sum.incomeTaxBase);
     const empNI = usingPayslips ? paye.sumNI : 0;
     const et = el('table', { class: 'brk' });
     const erow = (l, v, cls = '') => { const tr = el('tr', { class: cls }); tr.append(el('td', { html: l }), el('td', { text: v })); et.append(tr); };
@@ -118,6 +122,10 @@ export async function render() {
     erow('Income tax deducted', fmtGBP(empTax));
     if (empNI) erow('National Insurance deducted', fmtGBP(empNI));
     if (usingPayslips && !paye.final) erow('Annualised salary', fmtGBP(paye.annualSalary), 'sub');
+    if (rec.known) {
+      erow('Income tax due on that salary', fmtGBP(rec.taxDue), 'sub');
+      erow(rec.difference >= 0 ? 'Overpaid through PAYE' : 'Underpaid through PAYE', fmtGBP(Math.abs(rec.difference)), 'total');
+    }
     root.append(el('div', { class: 'card' }, [et]));
     root.append(el('div', { class: 'callout callout--brand', html: `${icon('check')}<div>Your employer already deducts this tax &amp; NI from each payslip — <b>you don't set anything aside for it</b>. It only matters here because your salary uses your Personal Allowance, which is why your delivery profit is taxed from the first £.</div>` }));
 
@@ -131,8 +139,16 @@ export async function render() {
     crow('Income tax — deducted via PAYE', fmtGBP(empTax), 'sub');
     crow('Income tax — to pay on self-employment', fmtGBP(sum.incomeTaxSE), 'sub');
     crow('Class 4 NIC — to pay', fmtGBP(sum.class4), 'sub');
-    crow('You still owe (Self Assessment)', fmtGBP(sum.totalSETax), 'total');
+    crow(rec.known ? 'Self Assessment on your delivery work' : 'You still owe (Self Assessment)', fmtGBP(sum.totalSETax), rec.known ? 'sub' : 'total');
+    if (rec.known) {
+      const over = rec.difference >= 0;
+      crow(over ? 'Less: overpaid through PAYE' : 'Plus: underpaid through PAYE', (over ? '−' : '+') + fmtGBP(Math.abs(rec.difference)), 'sub');
+      crow(rec.net >= 0 ? 'Net — you owe HMRC' : 'Net — HMRC owes you', fmtGBP(Math.abs(rec.net)), 'total');
+    }
     root.append(el('div', { class: 'card' }, [ct]));
+    if (rec.known && rec.net < 0) {
+      root.append(el('div', { class: 'callout callout--brand', html: `${icon('check')}<div><b>${fmtGBP(Math.abs(rec.net))} is owed back to you.</b> Payroll deducted more than the year turned out to need. Registered for Self Assessment, you are sent no P800 — this only comes back through your return, and only reaches your bank if you complete the repayment box.</div>` }));
+    }
   }
 
   // ---- Quarterly updates (Making Tax Digital) ----

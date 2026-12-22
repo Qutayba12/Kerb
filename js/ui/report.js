@@ -197,9 +197,41 @@ export function buildReportSheet(sum, s, { records = false, allE = [], allX = []
     sheet.append(section('Employment (PAYE) — SA102'));
     const tE = table();
     addRow(tE, 'Pay from employment (from your P60/P45)', fmtGBP(sum.base), 'SA102 box 1');
-    addRow(tE, 'Tax taken off that pay', fmtGBP(sum.incomeTaxBase), 'SA102 box 2');
+    // Box 2 is the tax the employer actually took — a figure off the P45 or
+    // P60, which nothing here can derive. Until it is entered, the tax DUE on
+    // that salary is the closest stand-in available, but it is a different
+    // number, and a year whose job ended early can differ by hundreds. So it
+    // is never passed off as the deducted figure under a named box.
+    const rec = sum.payeRecon;
+    addRow(tE, 'Tax taken off that pay', fmtGBP(rec.known ? rec.taxPaid : sum.incomeTaxBase), 'SA102 box 2');
     sheet.append(tE);
-    sheet.append(el('div', { class: 'report__note', text: 'Your employer already deducted this tax. It is entered on the employment page so your Personal Allowance is shared correctly across both incomes — it is not extra tax to pay.' }));
+    sheet.append(el('div', { class: 'report__note', text: rec.known
+      ? 'Your employer already deducted this tax. It is entered on the employment page so your Personal Allowance is shared correctly across both incomes — it is not extra tax to pay.'
+      : 'Figure shown is the tax DUE on this salary, not the tax deducted — Kerb has not been given the deducted amount. Take box 2 from your P45 or P60, and enter it in Settings so the rest of this report can settle it.' }));
+  }
+
+  // ---- what PAYE took, against what the year turned out to need ----
+  // Deliberately two tables, not one. The employment and the delivery work
+  // are taxed on their own terms and meet in a single closing line; blending
+  // them earlier would hide which side each figure came from, which is the
+  // one thing an accountant reading this needs to see.
+  if (sum.payeRecon.known) {
+    const rec = sum.payeRecon;
+    const over = rec.difference >= 0;
+    sheet.append(section('PAYE already deducted — how it settles'));
+    const tR = table();
+    addRow(tR, 'Tax due on the employment income', fmtGBP(rec.taxDue));
+    addRow(tR, 'Tax actually deducted by the employer', fmtGBP(rec.taxPaid));
+    addRow(tR, over ? 'Overpaid through PAYE' : 'Underpaid through PAYE', fmtGBP(Math.abs(rec.difference)), '', true);
+    sheet.append(tR);
+    const tN = table();
+    addRow(tN, 'Self Assessment due on the delivery work', fmtGBP(sum.totalSETax));
+    addRow(tN, over ? 'Less: overpaid through PAYE' : 'Plus: underpaid through PAYE', (over ? '−' : '+') + fmtGBP(Math.abs(rec.difference)));
+    addRow(tN, rec.net >= 0 ? 'Net — payable to HMRC' : 'Net — repayable by HMRC', fmtGBP(Math.abs(rec.net)), '', true);
+    sheet.append(tN);
+    sheet.append(el('div', { class: 'report__note', text: rec.net < 0
+      ? 'A repayment does not arrive on its own: nobody registered for Self Assessment is sent a P800, so this is claimed on the return itself, and only reaches a bank account if the repayment box is completed.'
+      : 'The employment side is already settled through payroll; the closing line is what the return leaves to pay.' }));
   }
 
   // tax computation
